@@ -24,3 +24,7 @@ This release preserves the canonical `SKILL.md`, three reference files, and `age
 ## Overseer Hub Starter — public OAuth/MCP backend
 
 **[Read the Overseer Hub starter guide](overseer-hub-starter/README.md)** to learn and deploy a separate, read-only MCP backend using **your own Auth0 tenant, HTTPS hostname and ChatGPT custom MCP connection**. The [architecture explanation](overseer-hub-starter/ARCHITECTURE.md) maps it to the real Overseer design. It includes source, environment template and executable tests; it does **not** include the private production Bridge, browser sessions, host tools or credentials.
+
+## Nexus Learning Resources — a real knowledge-system case study
+
+**[Start learning with Nexus, Research, Wiki and Obsidian](Nexus%20Learning%20Resources/README.md)** — understand an existing AI-assisted knowledge system, follow a guided prompt with your own AI, work through an independent miniature Markdown vault, and explore the underlying research and optional SQLite search references. No private account or database is needed.

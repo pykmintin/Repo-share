@@ -1,0 +1,240 @@
+[
+  {
+    "path": "Wiki/Zettelkasten Method.md",
+    "origin": "Working-DIR/Wiki/Zettelkasten Method.md",
+    "sha256_source": "b7b929082abc3340040389410382704a25b4fec2fc0b24b06b1f965e2c0e401d",
+    "classification": "Wiki",
+    "use": "reference, not turnkey deployment"
+  },
+  {
+    "path": "Wiki/GSD Zettelkasten Integration.md",
+    "origin": "Working-DIR/Wiki/GSD Zettelkasten Integration.md",
+    "sha256_source": "82ae795ac82ee0e4ba06cf95e9308d9036cdd24fd165cda5455f3c4ea52b9b79",
+    "classification": "Wiki",
+    "use": "reference, not turnkey deployment"
+  },
+  {
+    "path": "Wiki/Knowledge Synthesis & Retrieval Hub.md",
+    "origin": "Working-DIR/Wiki/Knowledge Synthesis & Retrieval Hub.md",
+    "sha256_source": "eaa573ef45191423eda3d1e0bcb3ba25da980e4cc64c6f65fb4d7cc61f63cf3a",
+    "classification": "Wiki",
+    "use": "reference, not turnkey deployment"
+  },
+  {
+    "path": "Wiki/State, Memory & Orchestration.md",
+    "origin": "Working-DIR/Wiki/State, Memory & Orchestration.md",
+    "sha256_source": "a64212471b0fdb7e6ee40731c92fa3a9da113f362c99238a6880d5fd03f49860",
+    "classification": "Wiki",
+    "use": "reference, not turnkey deployment"
+  },
+  {
+    "path": "Wiki/Prompt Engineering.md",
+    "origin": "Working-DIR/Wiki/Prompt Engineering.md",
+    "sha256_source": "6fef64c3012a57ddf1687692ec5759f0bbd94e2fb88a60738dbbd3d1e256b8fb",
+    "classification": "Wiki",
+    "use": "reference, not turnkey deployment"
+  },
+  {
+    "path": "Wiki/Prompt Strategy Index.md",
+    "origin": "Working-DIR/Wiki/Prompt Strategy Index.md",
+    "sha256_source": "ca8c7d53cc111c81677e6b6ccf5414566546a4bc42f68f3135270e5ba2385788",
+    "classification": "Wiki",
+    "use": "reference, not turnkey deployment"
+  },
+  {
+    "path": "Wiki/Prompt Research Critique - SOP.md",
+    "origin": "Working-DIR/Wiki/Prompt Research Critique - SOP.md",
+    "sha256_source": "3226522ac744cd8b5835fdec2e37d7eb7c712fe00ef687f928c47d5d7bd4c46b",
+    "classification": "Wiki",
+    "use": "reference, not turnkey deployment"
+  },
+  {
+    "path": "Wiki/AGENTS.md Best Practices.md",
+    "origin": "Working-DIR/Wiki/AGENTS.md Best Practices.md",
+    "sha256_source": "b9b368671c9a7627dc672d6bfcc3de28de4cf3fc374f369271588451f56ab73a",
+    "classification": "Wiki",
+    "use": "reference, not turnkey deployment"
+  },
+  {
+    "path": "Wiki/Evidence-Before-Theory & Skeptical Analysis.md",
+    "origin": "Working-DIR/Wiki/Evidence-Before-Theory & Skeptical Analysis.md",
+    "sha256_source": "9ad326bb86f71ca56370e620a263ac48734aeb1bbbd6d2773a2375c7842cb91a",
+    "classification": "Wiki",
+    "use": "reference, not turnkey deployment"
+  },
+  {
+    "path": "Wiki/Quality Discipline Guide.md",
+    "origin": "Working-DIR/Wiki/Quality Discipline Guide.md",
+    "sha256_source": "5ca402904e7ccd65bdbff13de9ae6456a7b29eb3f55b1c1e2c2d4bca30175d4b",
+    "classification": "Wiki",
+    "use": "reference, not turnkey deployment"
+  },
+  {
+    "path": "Wiki/Intent Lock Patterns.md",
+    "origin": "Working-DIR/Wiki/Intent Lock Patterns.md",
+    "sha256_source": "ea780b3f8f64dab7d995c8a35050104e78b7acdbeab2628d8ba82e12d0b657ae",
+    "classification": "Wiki",
+    "use": "reference, not turnkey deployment"
+  },
+  {
+    "path": "Wiki/Pre-Action Rituals & Preflight.md",
+    "origin": "Working-DIR/Wiki/Pre-Action Rituals & Preflight.md",
+    "sha256_source": "6b8e8df3cd18adbcf2c89afb37468df4441d85fec88e03ed51983f9348f2a474",
+    "classification": "Wiki",
+    "use": "reference, not turnkey deployment"
+  },
+  {
+    "path": "Wiki/Phase Separation & Vertical Slices.md",
+    "origin": "Working-DIR/Wiki/Phase Separation & Vertical Slices.md",
+    "sha256_source": "bc56c9de2027485ba865e5f62f24a93405b3a679d36e5c71eb812d90de10cfc7",
+    "classification": "Wiki",
+    "use": "reference, not turnkey deployment"
+  },
+  {
+    "path": "Wiki/Workflow Orchestration.md",
+    "origin": "Working-DIR/Wiki/Workflow Orchestration.md",
+    "sha256_source": "8b6e253d81d227a6b784f7af60a31d6eaf29edddcc8727701672563e96e99ac7",
+    "classification": "Wiki",
+    "use": "reference, not turnkey deployment"
+  },
+  {
+    "path": "Wiki/Agentic AI.md",
+    "origin": "Working-DIR/Wiki/Agentic AI.md",
+    "sha256_source": "175395d6742a2654f570d2d64ab96a14a381665d27d0cd15916c5fa114dc5c58",
+    "classification": "Wiki",
+    "use": "reference, not turnkey deployment"
+  },
+  {
+    "path": "Wiki/Cognitive Strategy Skills — Hub.md",
+    "origin": "Working-DIR/Wiki/Cognitive Strategy Skills — Hub.md",
+    "sha256_source": "3867880ef9a7f60d0af7accd13c7ac3347a6750604649596765443a55784f84c",
+    "classification": "Wiki",
+    "use": "reference, not turnkey deployment"
+  },
+  {
+    "path": "Wiki/Quality Assurance.md",
+    "origin": "Working-DIR/Wiki/Quality Assurance.md",
+    "sha256_source": "cc272b22fa82fa54194a4dbe70b7c9d7eb24ca991275617d901295af2f1a0167",
+    "classification": "Wiki",
+    "use": "reference, not turnkey deployment"
+  },
+  {
+    "path": "Wiki/Prompt Craft.md",
+    "origin": "Working-DIR/Wiki/Prompt Craft.md",
+    "sha256_source": "d81c6e6b79662431ce103f8d2fccccfe0f15d779edc20d8a20ca0d0449da2cbb",
+    "classification": "Wiki",
+    "use": "reference, not turnkey deployment"
+  },
+  {
+    "path": "Research/Knowledge Synthesis and Retrieval - Research Hub.md",
+    "origin": "Working-DIR/Research/Knowledge Synthesis and Retrieval - Research Hub.md",
+    "sha256_source": "4aafeea3978d8ead5a49950fdbbfe0d7fb6a9d584545f6ea9d7681fd24ec9846",
+    "classification": "Research",
+    "use": "reference, not turnkey deployment"
+  },
+  {
+    "path": "Research/raw/Obsidian and Nexus Markdown Note Conventions.md",
+    "origin": "Working-DIR/Research/raw/Obsidian and Nexus Markdown Note Conventions.md",
+    "sha256_source": "32bb83e5fe33759e973e2c1c71bdee90334129e88294874fa2bf911eb749e566",
+    "classification": "Research",
+    "use": "reference, not turnkey deployment"
+  },
+  {
+    "path": "Research/AGENTS.md Best Practices - Research Synthesis.md",
+    "origin": "Working-DIR/Research/AGENTS.md Best Practices - Research Synthesis.md",
+    "sha256_source": "9b2c1b79bfddd34ff44672f1e8aa743b1c6143d907202d16572b05b66771739f",
+    "classification": "Research",
+    "use": "reference, not turnkey deployment"
+  },
+  {
+    "path": "Research/GSD-INTEGRATION.md",
+    "origin": "Working-DIR/Research/GSD-INTEGRATION.md",
+    "sha256_source": "96413eb88f35692ac8c418513c8c8b722cc521b9e8eb2a48d5fadd307454d377",
+    "classification": "Research",
+    "use": "reference, not turnkey deployment"
+  },
+  {
+    "path": "Research/Prompt Strategy Index.md",
+    "origin": "Working-DIR/Research/Prompt Strategy Index.md",
+    "sha256_source": "9731e8b4d2213c37f6c40d24459658c8bcdebe7751409b05d097b089a6d010bd",
+    "classification": "Research",
+    "use": "reference, not turnkey deployment"
+  },
+  {
+    "path": "Research/Prompt Engineering Bundles - Research Hub.md",
+    "origin": "Working-DIR/Research/Prompt Engineering Bundles - Research Hub.md",
+    "sha256_source": "865c6b8753ba3ceaa0f9bae224fbea568258db83af254c77790f634aa533e9a8",
+    "classification": "Research",
+    "use": "reference, not turnkey deployment"
+  },
+  {
+    "path": "Research/Cognitive Strategies - Agentic AI Meta-Frameworks.md",
+    "origin": "Working-DIR/Research/Cognitive Strategies - Agentic AI Meta-Frameworks.md",
+    "sha256_source": "eb0208bf5dfb348489dc762922891dafface55fed761cf3ff894aafc37ae0b94",
+    "classification": "Research",
+    "use": "reference, not turnkey deployment"
+  },
+  {
+    "path": "Research/LLM Context Window - Working Memory Research.md",
+    "origin": "Working-DIR/Research/LLM Context Window - Working Memory Research.md",
+    "sha256_source": "e997e36a8ba3f91a4b4e7af445c1409c109b0faa17787327cfd2ef9989979cd5",
+    "classification": "Research",
+    "use": "reference, not turnkey deployment"
+  },
+  {
+    "path": "Research/ai-handoff-knowledge-packet-research.md",
+    "origin": "Working-DIR/Research/ai-handoff-knowledge-packet-research.md",
+    "sha256_source": "fc5e5bd42e8aa2af073d9a7f18157fcc02a2182abe109f2c7aee348b3a261e3c",
+    "classification": "Research",
+    "use": "reference, not turnkey deployment"
+  },
+  {
+    "path": "Research/GSD2-FOR-DUMMIES.md",
+    "origin": "Working-DIR/Research/GSD2-FOR-DUMMIES.md",
+    "sha256_source": "1eeec08f86e229eb1777af861c9613893635e2df72498b37b098feaa9ce94d50",
+    "classification": "Research",
+    "use": "reference, not turnkey deployment"
+  },
+  {
+    "path": "Obsidian-Setup/core-plugins.json",
+    "origin": "Working-DIR/.obsidian/core-plugins.json",
+    "sha256_source": "a9ba9106a2d2fc0b62d4c9f86568e2da6ae069a2db43022b523dffeed70f96d8",
+    "classification": "Obsidian-Setup",
+    "use": "reference, not turnkey deployment"
+  },
+  {
+    "path": "Obsidian-Setup/Templates/Daily note.md",
+    "origin": "Working-DIR/.obsidian/Templates/Daily note.md",
+    "sha256_source": "01be554b6840c63ecf64041024a02f4919c09c870a6e025f33f86ea0904c9b80",
+    "classification": "Obsidian-Setup",
+    "use": "reference, not turnkey deployment"
+  },
+  {
+    "path": "Obsidian-Setup/Registered-Agent-Skill/references/cli-usage.md",
+    "origin": "Registered maintained Obsidian skill/references/cli-usage.md",
+    "sha256_source": "fce253a07242e3069f2236222e331d191a8d4364e421eb6ca5f5e9a0542c95af",
+    "classification": "Obsidian-Setup",
+    "use": "reference, not turnkey deployment"
+  },
+  {
+    "path": "Obsidian-Setup/Registered-Agent-Skill/references/markdown-syntax.md",
+    "origin": "Registered maintained Obsidian skill/references/markdown-syntax.md",
+    "sha256_source": "192b3b551d52e92cba0cb723f4571f1092aaaf418659adf0f468addc4109ba60",
+    "classification": "Obsidian-Setup",
+    "use": "reference, not turnkey deployment"
+  },
+  {
+    "path": "Nexus/schema/content_library.sql",
+    "origin": "Working-DIR/Projects/Nexus/schema/content_library.sql",
+    "sha256_source": "da7fd7a9383ba65ee058ad6e51c18cb395febe193221893f637242a1394c139e",
+    "classification": "Nexus",
+    "use": "reference, not turnkey deployment"
+  },
+  {
+    "path": "Nexus/scripts/discovery_query.py",
+    "origin": "Working-DIR/Projects/Nexus/scripts/discovery_query.py",
+    "sha256_source": "1a6cc0d3c9dc535e4aae80ac549704439919f448535eb0a6b2299d57c51ad9ef",
+    "classification": "Nexus",
+    "use": "reference, not turnkey deployment"
+  }
+]
