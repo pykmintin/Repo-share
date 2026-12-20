@@ -28,3 +28,9 @@ This release preserves the canonical `SKILL.md`, three reference files, and `age
 ## Nexus Learning Resources — a real knowledge-system case study
 
 **[Start learning with Nexus, Research, Wiki and Obsidian](Nexus%20Learning%20Resources/README.md)** — understand an existing AI-assisted knowledge system, follow a guided prompt with your own AI, work through an independent miniature Markdown vault, and explore the underlying research and optional SQLite search references. No private account or database is needed.
+
+## Screen Warmth for Windows
+
+[Setup guide and agent prompt](screen-warmth/README.md) · [Portable x64 ZIP](screen-warmth/release/ScreenWarmth-1.0-x64.zip) · [Source ZIP](screen-warmth/release/ScreenWarmth-1.0-source.zip) · [SHA-256 checksums](screen-warmth/release/SHA256SUMS.txt)
+
+Adjust the warmth of all your displays with one slider. The app runs offline and supports an optional daily schedule, a pause shortcut and a notification area icon. The portable executable is unsigned. You can also build it locally from the source folder.
