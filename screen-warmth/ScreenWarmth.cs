@@ -22,15 +22,33 @@ class ScreenWarmth : Form
     readonly EventWaitHandle wake;
     readonly System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer();
     int last = 70;
-    bool quitting, paused, changed;
+    bool paused, changed;
+    Form options;
+    readonly EventWaitHandle stop = new EventWaitHandle(false,EventResetMode.AutoReset,"ScreenWarmthStop3");
+    static int StopFilter()
+    {
+        using(var request=new EventWaitHandle(false,EventResetMode.AutoReset,"ScreenWarmthStop3"))
+        {
+            var current=System.Diagnostics.Process.GetCurrentProcess();
+            foreach(var p in System.Diagnostics.Process.GetProcessesByName(current.ProcessName))
+            {
+                if(p.Id==current.Id || p.SessionId!=current.SessionId || !String.Equals(p.MainModule.FileName,Application.ExecutablePath,StringComparison.OrdinalIgnoreCase))continue;
+                request.Set();
+                if(!p.WaitForExit(2500) && !p.HasExited){p.Kill();if(!p.WaitForExit(3000))return 1;}
+            }
+        }
+        return 0;
+    }
 
     [STAThread]
     static int Main(string[] args)
     {
+        if(Array.IndexOf(args,"--off")>=0)return StopFilter();
         bool test = Array.IndexOf(args, "--test") >= 0;
         bool first;
         SetProcessDPIAware();
         Application.EnableVisualStyles();
+        Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
         using (var signal = new EventWaitHandle(false, EventResetMode.AutoReset,
             test ? "ScreenWarmthTest2" : "ScreenWarmthShow2", out first))
         {
@@ -100,8 +118,8 @@ class ScreenWarmth : Form
         Caption("Deeper amber",375,102,125);
         AddButton("Original",22,delegate { Set(0); });
         AddButton("Amber 70",176,delegate { Set(70); });
-        AddButton("Hide in tray",330,Hide);
-        Caption("Closing hides this window. Right-click the tray icon to quit.",22,207,472);
+        AddButton("Hide in tray",330,HidePanel);
+        Caption("X restores colours and quits. Minimise to keep filtering.",22,207,472);
         AddButton("Settings",176,Options);
         foreach(Control ctl in Controls)if(ctl is Button && ctl.Text=="Settings")ctl.Top=249;
         using (var graphics = CreateGraphics()) Scale(new SizeF(graphics.DpiX/96f,graphics.DpiY/96f));
@@ -109,14 +127,14 @@ class ScreenWarmth : Form
         menu.Items.Add("Show slider",null,delegate { Reveal(); });
         menu.Items.Add("Pause / resume",null,delegate { paused = !paused; Apply(); });
         menu.Items.Add("Amber 70",null,delegate { Set(70); });
-        menu.Items.Add("Restore colours and exit",null,delegate { quitting = true; Close(); });
+        menu.Items.Add("Restore colours and exit",null,delegate { BeginInvoke(new Action(Close)); });
         tray.ContextMenuStrip = menu;
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         tray.Icon=Icon;
         tray.MouseClick += delegate(object sender, MouseEventArgs e) { if (e.Button == MouseButtons.Left) Reveal(); };
         tray.Visible = !demo;
         timer.Interval = 500;
-        timer.Tick += delegate { if (wake.WaitOne(0)) Reveal(); Clock(); };
+        timer.Tick += delegate { if(stop.WaitOne(0)){Close();return;} if (wake.WaitOne(0)) Reveal(); Clock(); };
         timer.Start();
         Shown += delegate {
             if(!demo && File.Exists(prefs)){
@@ -132,7 +150,7 @@ class ScreenWarmth : Form
             slider.Focus();
             if(hiddenStart)BeginInvoke(new Action(Hide));
         };
-        Resize += delegate { if (WindowState == FormWindowState.Minimized) Hide(); };
+        Resize += delegate { if (WindowState == FormWindowState.Minimized && IsHandleCreated) BeginInvoke(new Action(delegate { if(WindowState==FormWindowState.Minimized)HidePanel(); })); };
     }
 
     void Caption(string text,int x,int y,int width)
@@ -150,7 +168,22 @@ class ScreenWarmth : Form
         Controls.Add(button);
     }
 
-    void Reveal() { WindowState = FormWindowState.Normal; Show(); Activate(); slider.Focus(); }
+    void HidePanel()
+    {
+        if(options!=null && !options.IsDisposed)options.Close();
+        Hide();
+        WindowState=FormWindowState.Normal;
+    }
+    void Reveal()
+    {
+        if(options!=null && !options.IsDisposed)options.Close();
+        WindowState=FormWindowState.Normal;
+        if(!Screen.FromPoint(Cursor.Position).WorkingArea.Contains(Bounds))CenterToScreen();
+        Show();
+        BringToFront();
+        Activate();
+        slider.Focus();
+    }
 
     void Set(int n)
     {
@@ -177,7 +210,8 @@ class ScreenWarmth : Form
 
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
-        if (!quitting && e.CloseReason == CloseReason.UserClosing) { e.Cancel = true; Hide(); return; }
+        timer.Stop();
+        tray.Visible=false;
         if (!demo && changed && !MagSetFullscreenColorEffect(original))
             MessageBox.Show("Windows could not restore colours. Sign out if the filter remains.");
         changed = false;
@@ -192,6 +226,7 @@ class ScreenWarmth : Form
             if (!demo && changed) MagSetFullscreenColorEffect(original);
             if(bound && IsHandleCreated)UnregisterHotKey(Handle,1);
             timer.Dispose();
+            stop.Dispose();
             tray.Visible = false;
             if (tray.ContextMenuStrip != null) tray.ContextMenuStrip.Dispose();
             tray.Dispose();
@@ -246,7 +281,10 @@ class ScreenWarmth : Form
     }
     void Options()
     {
-        using(var f=new Form()){
+        if(options!=null && !options.IsDisposed){options.Activate();return;}
+        var f=new Form();
+        options=f;
+        {
             f.Text="Screen warmth settings";
             f.Font=Font;
             f.FormBorderStyle=FormBorderStyle.FixedDialog;
@@ -283,7 +321,7 @@ class ScreenWarmth : Form
                 if(update){previous=null;if(scheduled)Clock();else{paused=false;Apply();}}
                 Save();f.Close();
             };
-            f.ShowDialog(this);
+            f.Show(this);
         }
     }
     int Check()
@@ -303,6 +341,22 @@ class ScreenWarmth : Form
         tray.ContextMenuStrip.Items[1].PerformClick();
         if (!changed || paused) return 6;
         Set(0);
-        return changed ? 7 : 0;
+        if(changed)return 7;
+        Show();
+        Application.DoEvents();
+        Options();
+        if(!Enabled || !options.Visible)return 9;
+        HidePanel();
+        if(Visible || !options.IsDisposed)return 10;
+        Reveal();
+        if(!Visible || !Enabled || WindowState!=FormWindowState.Normal)return 11;
+        WindowState=FormWindowState.Minimized;
+        Application.DoEvents();
+        if(Visible)return 12;
+        Reveal();
+        Options();
+        tray.ContextMenuStrip.Items[3].PerformClick();
+        Application.DoEvents();
+        return IsDisposed ? 0 : 13;
     }
 }

@@ -4,7 +4,7 @@ One slider adjusts the whole Windows desktop. Start at 70 for deep amber, then m
 
 ## Portable edition
 
-Extract ScreenWarmth-1.0-x64.zip to a writable folder you plan to keep. Close any older version, then double-click ScreenWarmth.exe. The executable is unsigned. Verify its SHA-256 against a trusted release checksum or build from the source edition. Respect Windows security warnings and device policies.
+Extract ScreenWarmth-1.0.1-x64.zip to a writable folder you plan to keep. Close any older version, then double-click ScreenWarmth.exe. The executable is unsigned. Verify its SHA-256 against a trusted release checksum or build from the source edition. Respect Windows security warnings and device policies.
 
 ## Settings
 
@@ -28,12 +28,16 @@ Click Settings, then Save. All three features start off.
 | Drag or use the arrow keys | Adjust warmth from 0 to 100 |
 | Original | Return to the colours captured at launch |
 | Amber 70 | Set red to 100%, green to 55% and blue to 0% |
-| Minimise, X or Hide in tray | Keep filtering without a taskbar window |
+| Minimise or Hide in tray | Keep filtering without a taskbar window |
 | Click the tray icon or open the EXE again | Bring back the slider. Look under the chevron beside the clock if hidden |
 | Right-click the tray icon → Pause / resume | Compare with the original without losing your setting |
-| Right-click → Restore colours and exit | Restore the launch colours and save the slider position for next time |
+| X or right-click → Restore colours and exit | Restore the launch colours and save the slider position for next time |
 
 At 70 and above, the blue signal stays at zero and only green decreases. Pure blue details can disappear. Use a lower setting for colour-coded work. Percentages describe software channels. Actual light output depends on the panel. This is a convenience tool with no medical claims.
+
+## If the window disappears
+
+Open ScreenWarmth.exe again to bring the slider back. If it stays stuck, run the included Turn off.cmd from the portable folder or run ScreenWarmth.exe --off from the same folder. This asks that copy to exit and stops it after 2.5 seconds if needed. A forced stop can lose unsaved changes. Opening the slider again dismisses unsaved settings.
 
 ## Check before relying on it
 
