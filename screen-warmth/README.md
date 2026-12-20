@@ -1,54 +1,34 @@
-﻿# Screen warmth for Windows
+﻿# Screen Warmth 1.0.2
 
-One slider adjusts the whole Windows desktop. Start at 70 for deep amber, then move left until text and images feel comfortable. This tool runs locally without accounts, subscriptions, telemetry or an internet connection. Startup, scheduling and shortcuts are opt-in.
+One slider adjusts the whole Windows desktop. At **70**, the app keeps the red channel, sets green to 55% and sets blue to zero. These are digital channel values. Physical light output depends on your panels. Pure blue text can disappear. Choose a lower setting for work that depends on colour.
 
-## Portable edition
+## Get started on Windows 11 x64
 
-Extract ScreenWarmth-1.0.1-x64.zip to a writable folder you plan to keep. Close any older version, then double-click ScreenWarmth.exe. The executable is unsigned. Verify its SHA-256 against a trusted release checksum or build from the source edition. Respect Windows security warnings and device policies.
-
-## Settings
-
-Click Settings, then Save. All three features start off.
-
-- Start hidden creates a shortcut for your Windows account. Look for the sunset in the notification area after sign-in. Turn this off before moving or removing the app.
-- Daily hours use local 24-hour time. The suggested 20:00 to 07:00 window crosses midnight. The app must be running. It checks the time after wake. You can override the current state until the next boundary. Choose a nonzero level first.
-- Choose Ctrl + Alt plus a letter to pause and resume while the app runs. If the combination conflicts with another app or your keyboard layout, change it or select Off.
-
-## Build from source
-
-1. On GitHub choose **Code → Download ZIP**. Extract the archive. Copy the entire screen-warmth folder somewhere writable, such as Documents. Use a 64-bit Intel or AMD Windows PC with .NET Framework 4.x. The preview targets Windows 11. ARM and 32-bit systems are untested.
-2. Review ScreenWarmth.cs and Build.cmd or ask an agent to review them. Double-click **Build.cmd** once. Windows compiles the source locally and runs a self-test without applying a filter. If Windows blocks it, check the source and your device policy. Keep security protections enabled.
-3. Close any previous version and pause other colour filters for an accurate comparison. Double-click **ScreenWarmth.exe**. For a shortcut, right-click it and choose **Show more options → Send to → Desktop (create shortcut)**. Keep the original folder in place.
-4. Open a white page and move it between displays. Compare **Original** and **Amber 70**. Check a video too. Adjust physical brightness separately. If only one screen changes, check HDR and graphics driver colour overrides for that display. The app has one shared setting for all screens.
+1. Close older versions first. If you enabled login startup in an older folder, disable it there before moving. Keep a note of your preferred level.
+2. Extract ScreenWarmth-1.0.2-x64.zip into a folder you plan to keep. Start ScreenWarmth.exe as a normal user. This unsigned app runs locally. It needs no subscription, network, service or elevation. Follow your device security policies. Compare Get-FileHash output with release/SHA256SUMS.txt from a trusted checkout or build the source yourself.
+3. Compare Original and Amber 70 on a white page on each screen. Try a video too. Use the slider or arrow keys. Check HDR and graphics overrides if screens look different. Other colour utilities can compete with this desktop-wide effect.
+4. Minimise or select Hide in tray to keep filtering. Find the sunset icon under the chevron by the clock. Click it or open the executable again to show the slider. **X restores colours and exits.**
 
 ## Everyday controls
 
-| Action | Result |
-| --- | --- |
-| Drag or use the arrow keys | Adjust warmth from 0 to 100 |
-| Original | Return to the colours captured at launch |
-| Amber 70 | Set red to 100%, green to 55% and blue to 0% |
-| Minimise or Hide in tray | Keep filtering without a taskbar window |
-| Click the tray icon or open the EXE again | Bring back the slider. Look under the chevron beside the clock if hidden |
-| Right-click the tray icon → Pause / resume | Compare with the original without losing your setting |
-| X or right-click → Restore colours and exit | Restore the launch colours and save the slider position for next time |
-
-At 70 and above, the blue signal stays at zero and only green decreases. Pure blue details can disappear. Use a lower setting for colour-coded work. Percentages describe software channels. Actual light output depends on the panel. This is a convenience tool with no medical claims.
+- Right-click the tray icon to pause, resume, select amber, reapply or quit. Reapply explicitly takes over from another effect. If a different matrix is detected during normal use, the app leaves it alone on exit. A return to the captured starting colours can look like a display reset and trigger automatic reapplication. Pause first when switching colour tools.
+- Settings offers hidden login startup and local daily hours. Both default off. The suggested 20:00–07:00 window crosses midnight. Select a nonzero level first. Manual changes last until the next detected boundary. Disabling the schedule preserves the current appearance. Leave the app running for automatic changes.
+- Optional Ctrl+Alt+letter pauses or resumes. Leave Off on keyboards that use AltGr for that combination. A busy shortcut is retried about every 30 seconds. One copy runs per Windows user session.
+- By default the app stores warmth.txt and settings.txt in %LOCALAPPDATA%\ScreenWarmth. For folder-local settings, create an empty portable.flag next to the executable **before launch** in a writable folder. Old folder-local preferences can be copied into an empty settings folder while stopped. Files are replaced individually. A forced stop may lose the last adjustment.
+- To remove, turn off login startup, exit and remove the extracted folder and any shortcuts. If already moved, open shell:startup via Win+R and inspect ScreenWarmth-login.lnk before removing it. Remove only your own settings files if desired.
 
 ## If the window disappears
 
-Open ScreenWarmth.exe again to bring the slider back. If it stays stuck, run the included Turn off.cmd from the portable folder or run ScreenWarmth.exe --off from the same folder. This asks that copy to exit and stops it after 2.5 seconds if needed. A forced stop can lose unsaved changes. Opening the slider again dismisses unsaved settings.
+Open ScreenWarmth.exe again and check the taskbar. This dismisses unsaved settings edits. If still stuck, run **Turn off.cmd**. It waits for shutdown. The app asks the matching session to quit and can force-stop a hung instance only after checking its process marker and matching executable hash. An unverified or legacy copy may require manual exit. Check the executable path in Task Manager before ending it. If colours remain wrong, save your work and sign out and back in.
 
-## Check before relying on it
+## Build and verify
 
-Try hiding and reopening, pausing and resuming, then exiting and relaunching. Check sleep/wake and reconnect an external screen if you use one. If Windows resets the filter, move the slider to reapply it. Avoid changing other desktop colour effects while running. If colours stay wrong after an unexpected exit, save your work and sign out and back in.
+Extract ScreenWarmth-1.0.2-source.zip. Keep ScreenWarmth.cs, Sun.ico and Build.cmd together in a fresh writable folder. Review them and double-click Build.cmd. The built-in x64 .NET Framework 4.x compiler produces ScreenWarmth.exe. The build runs --test without changing colours. It checks slider maths, schedule boundaries and basic form transitions. A passing self-test does not establish driver compatibility.
 
-To remove it, turn off sign-in startup, exit from the tray, then delete the shortcut and the folder. Settings live in warmth.txt and settings.txt beside the executable. If you already moved the app, use Win + R, enter shell:startup and remove only ScreenWarmth-login.lnk.
+For a manual check, run at 70, minimise, reopen from a second launch, try Settings, close with X and verify both screens restore. Repeat with Turn off.cmd. Check wake and reconnect behaviour on your own hardware. The release targets x64 Windows 11. ARM, HDR, remote sessions and differing DPI may behave differently.
 
-## Copy this into an agent with access to your PC
+## Copy into an agent on your PC
 
-> Help me set up Screen warmth from my extracted source package. Check Windows architecture and the built-in .NET Framework compiler. Inspect the source and build script first. Use a fresh writable user folder and run Build.cmd with no administrator privileges. Verify the test exit code. If an older filter is active, help me close it before starting this one. Tell me before changing the screen colours. Open the app in my interactive session, guide me through comparing Original and Amber 70 on every monitor, and verify tray hide, reopen, pause, resume and exit. Ask me which level to keep. Leave startup and security settings alone. Show me the folder and how to remove it. Report anything you could not verify.
+> Help me set up Screen Warmth from https://github.com/pykmintin/Repo-share/tree/main/screen-warmth. Check Windows x64 and the local .NET Framework compiler. Review the source, icon and scripts. Use a fresh writable user folder. Run Build.cmd --quiet and check its exit code. Avoid elevation and security changes. Close older versions with me first. Tell me before changing colours. Start the app in my desktop session, compare Original and Amber 70 on each screen with me, test hide, reopen, X and Turn off.cmd. Wait for shutdown before relaunch. Leave startup, scheduling and hotkeys off unless requested. Show me the folder and how to remove it. Report any unverified steps.
 
-## For maintainers
-
-Build.cmd uses the Windows x64 .NET Framework compiler. Run ScreenWarmth.exe --test and wait for exit code 0 to check the 101 slider positions, amber preset, pause, resume and reset without changing desktop colours. The test does not validate physical displays or the Explorer tray. For a new build use a fresh folder. Include Sun.ico alongside the source and Build.cmd. The test also covers daily and overnight time boundaries. See LICENSE for MIT terms.
+MIT licence. See LICENSE.
