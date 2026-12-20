@@ -1,4 +1,4 @@
-﻿using System;
+﻿﻿using System;
 using System.Drawing;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -7,8 +7,9 @@ using System.Windows.Forms;
 
 using System.Diagnostics;
 using System.Security.Principal;
-[assembly:System.Reflection.AssemblyVersion("1.0.2.0")]
-[assembly:System.Reflection.AssemblyFileVersion("1.0.2.0")]
+[assembly:DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+[assembly:System.Reflection.AssemblyVersion("1.0.3.0")]
+[assembly:System.Reflection.AssemblyFileVersion("1.0.3.0")]
 class ScreenWarmth : Form
 {
     [DllImport("Magnification.dll")] static extern bool MagInitialize();
@@ -62,6 +63,59 @@ class ScreenWarmth : Form
         }
         return null;
     }
+    [DllImport("advapi32.dll",SetLastError=true)]
+    static extern bool GetTokenInformation(IntPtr token,int info,out int elevated,int size,out int length);
+    [DllImport("wtsapi32.dll")] static extern bool WTSRegisterSessionNotification(IntPtr window,int flags);
+    [DllImport("wtsapi32.dll")] static extern bool WTSUnRegisterSessionNotification(IntPtr window);
+    static bool Elevated()
+    {
+        using(var identity=WindowsIdentity.GetCurrent())
+        {
+            int value,length;
+            if(!GetTokenInformation(identity.Token,20,out value,4,out length))throw new System.ComponentModel.Win32Exception();
+            return value!=0;
+        }
+    }
+    static void CheckOlder()
+    {
+        int session=Process.GetCurrentProcess().SessionId;
+        foreach(var p in Process.GetProcessesByName("ScreenWarmth"))
+        using(p)
+        {
+            try
+            {
+                if(p.Id==pid || p.SessionId!=session || p.HasExited || Marked(p.Id))continue;
+                var v=p.MainModule.FileVersionInfo;
+                if(v.FileMajorPart<1 || (v.FileMajorPart==1 && v.FileMinorPart==0 && v.FileBuildPart<2))
+                    throw new IOException("Exit the earlier Screen Warmth version before starting this one.");
+            }
+            catch(InvalidOperationException){}
+        }
+    }
+    static int ExitStatus(Process p)
+    {
+        if(p==null || !p.WaitForExit(2500))return 4;
+        return p.ExitCode==0?0:5;
+    }
+    static void Migrate()
+    {
+        if(root==Application.StartupPath)return;
+        foreach(string name in new string[]{"warmth.txt","settings.txt"})
+        {
+            string from=Path.Combine(Application.StartupPath,name),to=Path.Combine(root,name);
+            try
+            {
+                if(File.Exists(to) || !File.Exists(from) || new FileInfo(from).Length>512)continue;
+                string[] lines=File.ReadAllLines(from);
+                int n;
+                if(name=="warmth.txt"){
+                    if(lines.Length!=1 || !int.TryParse(lines[0],out n) || n<0 || n>100)continue;
+                }else if(lines.Length!=4)continue;
+                Directory.CreateDirectory(root);
+                File.Copy(from,to,false);
+            }catch(IOException){}catch(UnauthorizedAccessException){}
+        }
+    }
     static int StopFilter(Mutex owner)
     {
         if(Take(owner,0))
@@ -77,17 +131,18 @@ class ScreenWarmth : Form
         }
         using(var target=Primary())
         {
+            if(target!=null){var handle=target.Handle;}
             stop.Set();
-            if(Take(owner,3000)){owner.ReleaseMutex();return 0;}
+            if(Take(owner,3000)){owner.ReleaseMutex();return ExitStatus(target); }
             if(target==null)return 4;
             try
             {
-                if(target.HasExited)return 0;
+                if(target.HasExited)return ExitStatus(target);
                 if(!Marked(target.Id) || Hash(target.MainModule.FileName)!=Hash(Application.ExecutablePath))return 4;
                 target.Kill();
-                return target.WaitForExit(3000)?0:4;
+                return target.WaitForExit(3000)?5:4;
             }
-            catch(InvalidOperationException){return target.HasExited?0:4;}
+            catch(InvalidOperationException){return target.HasExited?ExitStatus(target):4;}
         }
     }
     [STAThread]
@@ -101,7 +156,7 @@ class ScreenWarmth : Form
             Application.EnableVisualStyles();
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
             if(test)using(var check=new ScreenWarmth(true,null))return check.Check();
-            if(new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator))
+            if(Elevated())
                 throw new Exception("Use a normal Windows session. Do not run as administrator.");
             using(var gate=new Mutex(false,Scope+"-launch"))
             using(var owner=new Mutex(false,Scope+"-owner"))
@@ -109,7 +164,7 @@ class ScreenWarmth : Form
             using(stop=new EventWaitHandle(false,EventResetMode.AutoReset,Scope+"-stop"))
             using(ack=new EventWaitHandle(false,EventResetMode.AutoReset,Scope+"-ack"))
             {
-                if(!Take(gate,6500))throw new Exception("Another launch is busy. Retry in a few seconds.");
+                if(!Take(gate,11000))throw new Exception("Another launch is busy. Retry in a few seconds.");
                 try
                 {
                     if(off)
@@ -124,8 +179,8 @@ class ScreenWarmth : Form
                         using(var p=Primary())if(p!=null)AllowSetForegroundWindow(p.Id);
                         ack.Reset();
                         show.Set();
-                        bool seen=ack.WaitOne(1100);
-                        if(!Take(owner,seen?150:2400)){
+                        bool seen=ack.WaitOne(2500);
+                        if(!Take(owner,seen?150:5000)){
                             if(seen)return 0;
                             throw new Exception("Window unavailable. Run Turn off.cmd, then reopen.");
                         }
@@ -138,6 +193,8 @@ class ScreenWarmth : Form
                 {
                     using(var marker=new EventWaitHandle(false,EventResetMode.ManualReset,Scope+"-pid-"+pid))
                     {
+                        CheckOlder();
+                        Migrate();
                         if(!MagInitialize())throw new Exception("Windows colour controls unavailable.");
                         try
                         {
@@ -173,13 +230,14 @@ class ScreenWarmth : Form
     {
         demo = test;
         wake = signal;
-        if (!demo && !MagGetFullscreenColorEffect(original)) throw new Exception("Cannot read existing colours.");
+        Array.Copy(Matrix(0),original,25);
+        if(demo)simulated=Matrix(0);
         if (!demo && File.Exists(file))
         {
             int n;
             if (int.TryParse(File.ReadAllText(file), out n) && n >= 0 && n <= 100) last = n;
         }
-        Text = "Screen warmth";
+        Text = "Screen warmth 1.0.3";
         AutoScaleMode = AutoScaleMode.None;
         Font = new Font("Segoe UI", 10, GraphicsUnit.Point);
         BackColor = Color.FromArgb(32,30,29);
@@ -212,7 +270,14 @@ class ScreenWarmth : Form
         menu.Items.Add("Pause / resume",null,delegate { paused = !paused; Apply(); });
         menu.Items.Add("Amber 70",null,delegate { Set(70); });
         menu.Items.Add("Restore colours and exit",null,delegate { BeginInvoke(new Action(Close)); });
-        menu.Items.Add("Reapply",null,delegate { paused=false;Apply(); });
+        menu.Items.Add("Reapply",null,delegate { paused=false;UpdateFilter(true); });
+        menu.Items.Add("Clear leftover warmth",null,delegate {
+            var now=new float[25];
+            if(!ReadEffect(now) || !IsWarm(now)){Warn("No matching warmth effect detected.");return;}
+            if(MessageBox.Show(this,"Clear the current amber matrix and pause filtering?","Screen warmth",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
+            var check=new float[25];
+            if(ReadEffect(check) && Same(check,now)){owned=now;paused=true;Apply();}
+        });
         tray.ContextMenuStrip = menu;
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         tray.Icon=Icon;
@@ -276,73 +341,121 @@ class ScreenWarmth : Form
     void Warn(string message)
     {
         status.Text=message;
-        tray.Text=message;
+        string tooltip="Level "+slider.Value+" | "+message;
+        tray.Text=tooltip.Substring(0,Math.Min(63,tooltip.Length));
+    }
+    float[] simulated;
+    int failReads, failWrites, cleanPolls;
+    bool registered;
+    readonly string failedFile=Path.Combine(root,"restore-failed");
+    bool ReadEffect(float[] output)
+    {
+        if(simulated==null)return MagGetFullscreenColorEffect(output);
+        if(failReads>0){failReads--;return false;}
+        Array.Copy(simulated,output,25);
+        return true;
+    }
+    bool SetEffect(float[] value)
+    {
+        if(simulated==null)return MagSetFullscreenColorEffect(value);
+        if(failWrites>0){failWrites--;return false;}
+        simulated=(float[])value.Clone();
+        return true;
+    }
+    static bool IsWarm(float[] value)
+    {
+        for(int i=1;i<=100;i++)if(Same(value,Matrix(i)))return true;
+        return false;
+    }
+    void Notify(string message)
+    {
+        Warn(message);
+        if(!demo && tray.Visible)tray.ShowBalloonTip(4000,"Screen warmth",message,ToolTipIcon.Warning);
+    }
+    void YieldColour()
+    {
+        cleanPolls=0;
+        if(!conflict)Notify("Another colour effect is active. Waiting for it to clear.");
+        conflict=true;
     }
     bool Restore()
     {
-        if(demo || owned==null)return true;
+        if(owned==null)return true;
         var now=new float[25];
-        if(!MagGetFullscreenColorEffect(now))return false;
-        if(Same(now,owned) && !MagSetFullscreenColorEffect(original))return false;
+        if(!ReadEffect(now))return false;
+        if(Same(now,owned) && !SetEffect(original))return false;
         owned=null;
         return true;
     }
-    void Apply() { UpdateFilter(true); }
-    bool UpdateFilter(bool manual)
+    bool FinishEffect()
+    {
+        return Restore() || Restore();
+    }
+    void Apply(){UpdateFilter(false);}
+    bool UpdateFilter(bool takeover)
     {
         int n=paused?0:slider.Value;
+        if(last!=slider.Value){last=slider.Value;dirty=true;}
         var target=n==0?original:Matrix(n);
-        if(!demo)
+        var current=new float[25];
+        bool ok=ReadEffect(current);
+        if(ok && n!=0 && !Same(current,owned) && !Same(current,original))
         {
-            var current=new float[25];
-            bool ok=MagGetFullscreenColorEffect(current);
-            if(ok && n!=0 && !Same(current,original) && !Same(current,owned))
-            {
-                if(!manual)
-                {
-                    conflict=true;
-                    Warn("Other colour effect active. Use Reapply to take over.");
-                    return false;
-                }
-                Array.Copy(current,original,25);
-            }
-            if(ok)ok=n==0?Restore():MagSetFullscreenColorEffect(target);
-            if(!ok)
-            {
-                retries=4;
-                Warn("Windows colour update failed. Retrying.");
-                return false;
-            }
-            if(n!=0)owned=target;
+            if(!takeover){YieldColour();return false;}
         }
+        if(ok)ok=n==0?Restore():SetEffect(target);
+        if(!ok)
+        {
+            retries=4;
+            Warn("Windows colour update failed. Retrying.");
+            return false;
+        }
+        if(n!=0)owned=target;
         conflict=false;
+        cleanPolls=0;
         retries=0;
         changed=n!=0;
-        if(last!=slider.Value){last=slider.Value;dirty=true;}
         status.Text=tray.Text=paused?"Screen warmth paused":n==0?"Original colours":
             String.Format("Warmth {0}    Green {1:0}%    Blue {2:0}%",n,target[6]*100,target[12]*100);
         return true;
     }
+    void PollEffect()
+    {
+        if(owned==null && !conflict)return;
+        var now=new float[25];
+        if(!ReadEffect(now)){cleanPolls=0;return;}
+        bool ours=Same(now,owned);
+        if(!Same(now,original) && !ours){YieldColour();return;}
+        if(conflict)
+        {
+            if(++cleanPolls<2)return;
+            conflict=false;
+            cleanPolls=0;
+            if(scheduled && previous!=Night(CurrentMinute(),start,end)){Clock();return;}
+            UpdateFilter(false);
+        }
+        else if(!ours)UpdateFilter(false);
+    }
     void Tick()
     {
-        if(demo||ending)return;
-        if(stop.WaitOne(0)){Close();return;}
-        if(wake.WaitOne(0)){Reveal();ack.Set();}
-        if(dirty)Save();
+        if(ending)return;
+        if(!demo)
+        {
+            if(stop.WaitOne(0)){Close();return;}
+            if(wake.WaitOne(0)){Reveal();ack.Set();}
+            if(dirty)Save();
+        }
         if(retries>0 && --retries==0)UpdateFilter(false);
         Clock();
         ticks++;
-        if(ticks%60==0 && !bound && wanted!="Off")Bind(wanted);
+        if(!demo && ticks%60==0 && !bound && wanted!="Off" && Bind(wanted))tray.Text=status.Text="Shortcut restored. Warmth "+slider.Value;
         if(pending>0)pending--;
-        if(owned==null || conflict || (ticks%10!=0 && pending!=16 && pending!=1))return;
-        var now=new float[25];
-        if(!MagGetFullscreenColorEffect(now) || Same(now,owned))return;
-        if(Same(now,original))UpdateFilter(false);
-        else {conflict=true;Warn("Another colour effect is active. Use Reapply.");}
+        if(ticks%6==0 || pending==16 || pending==1)PollEffect();
     }
     void BeginSession()
     {
         var handle=Handle;
+        registered=WTSRegisterSessionNotification(handle,0);
         try
         {
             if(File.Exists(prefs))
@@ -355,6 +468,10 @@ class ScreenWarmth : Form
         }catch{scheduled=false;}
         if(scheduled)Clock();else UpdateFilter(false);
         if(!Bind(wanted))Warn("Shortcut busy. Filter running. Retrying shortcut.");
+        if(File.Exists(failedFile)){
+            Notify("Last restore failed. Check colours before continuing.");
+            try{File.Delete(failedFile);}catch(IOException){}catch(UnauthorizedAccessException){}
+        }
         if(!hiddenStart){Show();slider.Focus();}
         timer.Start();
     }
@@ -362,7 +479,11 @@ class ScreenWarmth : Form
     {
         ending=true;
         timer.Stop();
-        if(!Restore())result=5;
+        if(registered){WTSUnRegisterSessionNotification(Handle);registered=false;}
+        if(!FinishEffect()){
+            result=5;
+            if(!demo)try{Directory.CreateDirectory(root);Write(failedFile,"5");}catch(IOException){}catch(UnauthorizedAccessException){}
+        }
         if(dirty)Save();
         tray.Visible=false;
         base.OnFormClosing(e);
@@ -399,7 +520,7 @@ class ScreenWarmth : Form
     void Clock()
     {
         if(!scheduled || retries>0 || conflict)return;
-        bool night=Night((int)DateTime.Now.TimeOfDay.TotalMinutes,start,end);
+        bool night=Night(CurrentMinute(),start,end);
         if(previous==night)return;
         paused=!night;
         if(UpdateFilter(false))previous=night;
@@ -493,9 +614,69 @@ class ScreenWarmth : Form
             f.Show(this);
         }
     }
+    int testMinute=0;
+    int CurrentMinute(){return demo?testMinute:(int)DateTime.Now.TimeOfDay.TotalMinutes;}
+    int TestEngine()
+    {
+        var normal=Matrix(0);
+        var amber=Matrix(70);
+        var other=Matrix(0);
+        other[12]=.81f;
+        for(int level=0;level<=100;level++)
+        {
+            Set(level);
+            if(!Same(simulated,Matrix(level)))return 20;
+        }
+        Set(70);
+        simulated=normal;
+        PollEffect();
+        if(!Same(simulated,amber))return 21;
+        simulated=other;
+        PollEffect();
+        if(!conflict || !Restore() || !Same(simulated,other))return 22;
+        Set(60);
+        if(!Same(simulated,other) || !conflict)return 23;
+        simulated=normal;
+        PollEffect();
+        if(!conflict || !Same(simulated,normal))return 24;
+        PollEffect();
+        if(conflict || !Same(simulated,Matrix(60)))return 25;
+        scheduled=true;
+        testMinute=720;
+        Clock();
+        if(!Same(simulated,normal))return 26;
+        simulated=other;
+        testMinute=1210;
+        Clock();
+        if(!conflict || previous!=false)return 27;
+        simulated=normal;
+        for(int i=0;i<12;i++)Tick();
+        if(previous!=true || conflict || !Same(simulated,Matrix(60)))return 28;
+        testMinute=720;
+        failWrites=1;
+        Clock();
+        if(previous!=true || retries==0)return 29;
+        for(int i=0;i<5;i++)Tick();
+        if(previous!=false || !Same(simulated,normal))return 30;
+        scheduled=false;
+        Set(70);
+        failReads=1;
+        if(!FinishEffect() || !Same(simulated,normal))return 31;
+        Set(70);
+        failWrites=2;
+        if(FinishEffect() || !Same(simulated,amber))return 32;
+        if(!FinishEffect() || !Same(simulated,normal))return 33;
+        simulated=amber;
+        if(!IsWarm(simulated) || IsWarm(other))return 34;
+        simulated=normal;
+        Set(0);
+        return 0;
+    }
     int Check()
     {
         if(!Night(1200,1200,420)||Night(420,1200,420)||!Night(0,1200,420)||Night(600,1200,420)||!Night(500,400,600)||Night(600,400,600))return 8;
+        int code=TestEngine();
+        if(code!=0)return code;
         float[] prior = Matrix(0);
         for (int i=0;i<=100;i++)
         {
