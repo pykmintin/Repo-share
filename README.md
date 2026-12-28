@@ -31,6 +31,6 @@ This release preserves the canonical `SKILL.md`, three reference files, and `age
 
 ## Screen Warmth for Windows
 
-[Download 1.0.3 for Windows x64](https://github.com/pykmintin/Repo-share/releases/download/screen-warmth-v1.0.3/ScreenWarmth-1.0.3-x64.zip) · [Setup guide and agent prompt](screen-warmth/README.md) · [Release notes, source and checksums](https://github.com/pykmintin/Repo-share/releases/tag/screen-warmth-v1.0.3)
+[Download 1.0.4 for Windows x64](https://github.com/pykmintin/Repo-share/releases/download/screen-warmth-v1.0.4/ScreenWarmth-1.0.4-x64.zip) · [Setup guide and agent prompt](screen-warmth/README.md) · [Release notes, source and checksums](https://github.com/pykmintin/Repo-share/releases/tag/screen-warmth-v1.0.4)
 
-Adjust all screens with one slider. The app works offline, with an optional daily schedule, pause shortcut and sunset tray icon. The executable is unsigned. You can build it locally from the included source.
+Adjust all screens with one slider and three presets: Original, Medium (45% digital blue), and Amber 70. The app works offline, with an optional daily schedule, pause shortcut and sunset tray icon. The executable is unsigned. You can build it locally from the included source.

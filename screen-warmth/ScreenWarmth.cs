@@ -8,8 +8,8 @@ using System.Windows.Forms;
 using System.Diagnostics;
 using System.Security.Principal;
 [assembly:DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-[assembly:System.Reflection.AssemblyVersion("1.0.3.0")]
-[assembly:System.Reflection.AssemblyFileVersion("1.0.3.0")]
+[assembly:System.Reflection.AssemblyVersion("1.0.4.0")]
+[assembly:System.Reflection.AssemblyFileVersion("1.0.4.0")]
 class ScreenWarmth : Form
 {
     [DllImport("Magnification.dll")] static extern bool MagInitialize();
@@ -222,7 +222,7 @@ class ScreenWarmth : Form
     static float[] Matrix(int level)
     {
         float green = level <= 70 ? 1f - .45f * level / 70 : .55f - .45f * (level - 70) / 30;
-        float blue = Math.Max(0, 1f - level / 70f);
+        float blue = level == 39 ? .45f : Math.Max(0, 1f - level / 70f);
         return new float[] {1,0,0,0,0, 0,green,0,0,0, 0,0,blue,0,0, 0,0,0,1,0, 0,0,0,0,1};
     }
 
@@ -237,7 +237,7 @@ class ScreenWarmth : Form
             int n;
             if (int.TryParse(File.ReadAllText(file), out n) && n >= 0 && n <= 100) last = n;
         }
-        Text = "Screen warmth 1.0.3";
+        Text = "Screen warmth 1.0.4";
         AutoScaleMode = AutoScaleMode.None;
         Font = new Font("Segoe UI", 10, GraphicsUnit.Point);
         BackColor = Color.FromArgb(32,30,29);
@@ -259,15 +259,18 @@ class ScreenWarmth : Form
         Caption("Original",22,102,130);
         Caption("Deeper amber",375,102,125);
         AddButton("Original",22,delegate { Set(0); });
-        AddButton("Amber 70",176,delegate { Set(70); });
-        AddButton("Hide in tray",330,HidePanel);
+        AddButton("Medium",176,delegate { Set(39); });
+        AddButton("Amber 70",330,delegate { Set(70); });
         Caption("X restores colours and quits. Minimise to keep filtering.",22,207,472);
-        AddButton("Settings",176,Options);
-        foreach(Control ctl in Controls)if(ctl is Button && ctl.Text=="Settings")ctl.Top=249;
+        AddButton("Hide in tray",99,HidePanel);
+        AddButton("Settings",253,Options);
+        foreach(Control ctl in Controls)if(ctl is Button && (ctl.Text=="Settings" || ctl.Text=="Hide in tray"))ctl.Top=249;
         using (var graphics = CreateGraphics()) Scale(new SizeF(graphics.DpiX/96f,graphics.DpiY/96f));
         var menu = new ContextMenuStrip();
         menu.Items.Add("Show slider",null,delegate { Reveal(); });
         menu.Items.Add("Pause / resume",null,delegate { paused = !paused; Apply(); });
+        menu.Items.Add("Original",null,delegate { Set(0); });
+        menu.Items.Add("Medium",null,delegate { Set(39); });
         menu.Items.Add("Amber 70",null,delegate { Set(70); });
         menu.Items.Add("Restore colours and exit",null,delegate { BeginInvoke(new Action(Close)); });
         menu.Items.Add("Reapply",null,delegate { paused=false;UpdateFilter(true); });
@@ -685,7 +688,7 @@ class ScreenWarmth : Form
             prior=m;
         }
         Set(70);
-        if (!changed || Math.Abs(Matrix(70)[6]-.55f)>.0001) return 4;
+        if (!changed || Math.Abs(Matrix(70)[6]-.55f)>.0001 || Matrix(70)[12]!=0 || Math.Abs(Matrix(39)[12]-.45f)>.0001 || Matrix(0)[12]!=1f) return 4;
         tray.ContextMenuStrip.Items[1].PerformClick();
         if (changed || !paused) return 5;
         tray.ContextMenuStrip.Items[1].PerformClick();
@@ -694,6 +697,19 @@ class ScreenWarmth : Form
         if(changed)return 7;
         Show();
         Application.DoEvents();
+        foreach(string label in new string[]{"Original","Medium","Amber 70"})
+        {
+            Button button=null;
+            foreach(Control ctl in Controls)if(ctl is Button && ctl.Text==label)button=(Button)ctl;
+            if(button==null || !button.Visible)return 35;
+            button.PerformClick();
+            int level=label=="Original"?0:label=="Medium"?39:70;
+            if(slider.Value!=level || !Same(simulated,Matrix(level)))return 36;
+            bool clicked=false;
+            foreach(ToolStripItem item in tray.ContextMenuStrip.Items)if(item.Text==label){item.PerformClick();clicked=true;break;}
+            if(!clicked || slider.Value!=level || !Same(simulated,Matrix(level)))return 37;
+        }
+        Set(0);
         Options();
         if(!Enabled || !options.Visible)return 9;
         HidePanel();
@@ -705,7 +721,7 @@ class ScreenWarmth : Form
         if(Visible)return 12;
         Reveal();
         Options();
-        tray.ContextMenuStrip.Items[3].PerformClick();
+        foreach(ToolStripItem item in tray.ContextMenuStrip.Items)if(item.Text=="Restore colours and exit"){item.PerformClick();break;}
         Application.DoEvents();
         return IsDisposed ? 0 : 13;
     }
